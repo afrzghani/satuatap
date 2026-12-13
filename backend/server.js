@@ -1,6 +1,7 @@
 import express from "express";
 import { addressSearch } from "./address-search.js";
 import { fetchLocationProfile } from "./location-profile.js";
+import { districtAt, districtMatches } from "./admin-area.js";
 import { nearestVolcano } from "./volcano.js";
 import { reportSummary } from "./report-summary.js";
 import { bulletins } from "./monitor.js";
@@ -46,10 +47,19 @@ app.post("/api/location-profile", async (req, res) => {
       fetchLocationProfile(latitude, longitude).catch(() => null), nearestVolcano(latitude, longitude).catch(() => null)
     ]);
     if (!profile && !volcano) return res.status(502).json({ error: "Data MAGMA belum dapat dimuat. Coba lagi nanti." });
-    res.json(profile ? { ...profile, volcano } : {
+    const area = districtAt(latitude, longitude);
+    const sourceDistrict = profile?.district;
+    const conflict = area && sourceDistrict && !districtMatches(area, sourceDistrict);
+    const result = profile ? { ...profile, volcano } : {
       mode: "live", location: { latitude, longitude }, volcano, hazards: [],
       hazardError: "Profil bahaya MAGMA untuk titik ini belum dapat dimuat."
-    });
+    };
+    if (conflict) {
+      result.hazards = [];
+      result.province = "";
+      result.hazardError = "Wilayah pada respons MAGMA berbeda dari wilayah pin. Profil bahaya titik ini belum dapat dipastikan.";
+    }
+    res.json({ ...result, area, areaSource: "geoBoundaries-IDN-ADM2-2020" });
   } catch {
     res.status(502).json({ error: "Data MAGMA belum dapat dimuat. Coba lagi nanti." });
   } finally {

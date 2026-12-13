@@ -1,11 +1,13 @@
-﻿# Satu Atap
+# Satu Atap
+
+Nama kabupaten/kota dicocokkan secara lokal dengan poligon [geoBoundaries gbOpen IDN ADM2](https://www.geoboundaries.org/api/current/gbOpen/IDN/ADM2/) yang mewakili batas tahun 2020. Sumber: Badan Pusat Statistik, World Food Programme, dan OCHA ROAP. Geometri sederhana dikemas ulang sebagai JSON terkompresi. [Lisensi CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/). Ketelitian penamaan mengikuti batas dataset, terutama di pesisir dan wilayah pemekaran.
 
 Satu Atap adalah aplikasi web untuk membantu keluarga di Indonesia menyepakati rencana ketika terpisah saat bencana. Keluarga dapat berlatih bersama, menyimpan kartu siaga di perangkat, dan membaca laporan geologi dari MAGMA Indonesia, PVMBG.
 
 ## Coba alur keluarga
 
 1. Pilih **Latihan bersama**. Jawab pertanyaan “Kalau kita terpisah” secara bergantian, lalu bandingkan jawaban.
-2. Sepakati kontak penghubung, penjemputan, dan titik temu cadangan. Simpan hasilnya ke kartu keluarga.
+2. Sepakati kontak penghubung, penjemputan, dan titik temu cadangan. Pilih **Coba ingat bersama** agar jawabannya tersembunyi. Ceritakan kembali kesepakatan secara bergantian, lalu simpan hasilnya atau tandai untuk dibahas lagi.
 3. Pilih **Buka kartu keluarga** untuk melihat kesepakatan, membagi tugas, atau meninjau checklist. Kartu dapat dibuka offline pada browser yang sama setelah aplikasi menyatakan siap.
 
 Menu **Lokasi** membantu memilih rumah lewat pencarian alamat, peta, atau lokasi perangkat. **Paket rumah** menampilkan profil bahaya dan rekomendasi gunung api terdekat. **Pantau** menyediakan laporan kejadian dan klarifikasi PVMBG. Satu Atap bukan kanal peringatan resmi PVMBG.

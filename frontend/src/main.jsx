@@ -81,15 +81,15 @@ function App() {
     document.querySelector("main h1")?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [screen]);
-  function navigate(next) {
-    if (screen !== next) window.history.pushState(null, "", "#" + next);
+  const navigate = useCallback(next => {
+    if (window.location.hash !== "#" + next) window.history.pushState(null, "", "#" + next);
     setScreen(next);
-  }
+  }, []);
   const pick = useCallback(next => {
     controller.current?.abort();
     setBusy(false); setError(""); setPoint(next);
   }, []);
-  async function load(location) {
+  const load = useCallback(async location => {
     controller.current?.abort();
     const job = new AbortController();
     controller.current = job;
@@ -100,6 +100,8 @@ function App() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Profil gagal dimuat.");
       if (job.signal.aborted) return;
+      if (data.location?.latitude !== location.latitude || data.location?.longitude !== location.longitude)
+        throw new Error("Koordinat laporan berbeda dari titik pilihan. Coba muat ulang.");
       setProfile(data); setPoint(data.location); navigate("paket"); setConfirmDelete(false);
       try { setPack(storePack(data)); }
       catch { setError("Profil terbuka, tetapi belum tersimpan. Periksa ruang dan izin penyimpanan browser."); }
@@ -108,7 +110,11 @@ function App() {
     } finally {
       if (!job.signal.aborted) setBusy(false);
     }
-  }
+  }, [navigate]);
+  const pendingPoint = !!point && (point.latitude !== profile?.location.latitude || point.longitude !== profile?.location.longitude);
+  useEffect(() => {
+    if (screen === "paket" && pendingPoint && online) load(point);
+  }, [screen, pendingPoint, online, point, load]);
   function forget() {
     try {
       removePack(); controller.current?.abort(); setBusy(false); setPack(null); setProfile(null);
@@ -124,10 +130,18 @@ function App() {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
           {label}
         </a>)}</nav></div></header>
-    {screen === "paket" && profile && <main className="wrap result">
+    {screen === "paket" && pendingPoint && <main className="wrap empty"><h1 tabIndex="-1">Titik rumah pilihan</h1>
+      <p>{coordinates(point)}</p>
+      <p role="status">{online ? error || "Mengambil laporan untuk titik ini…" : "Hubungkan internet untuk mengambil laporan titik ini."}</p>
+      {online && error && <button onClick={() => load(point)}>Coba lagi</button>}
+      {!online && profile && <button onClick={() => setPoint(profile.location)}>Buka paket rumah sebelumnya</button>}
+    </main>}
+    {screen === "paket" && !pendingPoint && profile && <main className="wrap result">
       <div className="hero"><p className="eyebrow">Paket siaga rumah</p>
-        <h1 tabIndex="-1">{profile.area || "Profil lokasi rumah"}</h1>
+        <h1 tabIndex="-1">{(profile.areaSource && profile.area) || "Titik rumah pilihan"}</h1>
         <p>{coordinates(profile.location)}</p>
+        {profile.areaSource && profile.area && <small>Batas wilayah: geoBoundaries · BPS, WFP, OCHA ROAP (2020)</small>}
+        {!profile.areaSource && <small>Perbarui data untuk mencocokkan nama wilayah dengan pin.</small>}
         {saved && <p className="receipt">{!online ? "Salinan offline" : "Tersimpan di perangkat"} · {stamp(pack.savedAt)}{online && ready && " · Siap dibuka offline"}</p>}
         {saved && online && !ready && <small>{problem || "Menyiapkan akses offline…"}</small>}
       </div>
@@ -138,7 +152,7 @@ function App() {
       {pack && <div className="delete">{confirmDelete ? <>Hapus lokasi dan laporan rumah dari perangkat ini? <button onClick={forget}>Ya, hapus</button> <button onClick={() => setConfirmDelete(false)}>Batal</button></> :
         <button className="link" onClick={() => setConfirmDelete(true)}>Hapus paket dari perangkat</button>}</div>}
     </main>}
-    {screen === "paket" && !profile && <main className="wrap empty"><h1 tabIndex="-1">Belum ada paket rumah</h1>
+    {screen === "paket" && !pendingPoint && !profile && <main className="wrap empty"><h1 tabIndex="-1">Belum ada paket rumah</h1>
       <p>{online ? "Pilih lokasi rumah untuk melihat laporan gunung api dan profil bahaya di sekitarnya." : "Saat kembali online, pilih lokasi rumah untuk menyimpan laporannya."}</p>
       {online && <a className="action-link" href="#lokasi">Pilih lokasi rumah</a>}</main>}
     {screen === "lokasi" && (online ? <LocationPicker point={point} onPick={pick} onLoad={() => load(point)} busy={busy} error={error}/> :

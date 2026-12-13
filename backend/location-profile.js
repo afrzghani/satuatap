@@ -45,7 +45,7 @@ async function lookup(latitude, longitude) {
   });
   return {
     mode: "live", source: "MAGMA Indonesia, PVMBG",
-    area: [data.kab_kota, data.provinsi].filter(value => typeof value === "string").join(", "),
+    district: typeof data.kab_kota === "string" ? data.kab_kota : "",
     province: typeof data.provinsi === "string" ? data.provinsi : "",
     publishedAt: null, fetchedAt: new Date().toISOString(), hazards
   };
