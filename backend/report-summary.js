@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { read } from "./storage.js";
-import { adviceItems, validSelection } from "../frontend/src/advice.js";
+import { adviceItems, missingFacts, validSelection } from "../frontend/src/advice.js";
 
 const entries = new Map();
 let generating = 0;
@@ -45,7 +45,7 @@ function geminiText(body) {
 
 function validSummary(points) {
   return Array.isArray(points) && points.length > 0 && points.length <= 4 &&
-    points.every(point => typeof point === "string" && point.trim().length > 0 && point.length <= 400);
+    points.every(point => typeof point === "string" && point.trim().length > 0 && point.length <= 600);
 }
 
 async function simplifyWithGemini(advice, apiKey, model) {
@@ -77,6 +77,8 @@ async function simplifyWithGemini(advice, apiKey, model) {
   if (!text) throw new Error("Empty Gemini response");
   const { points } = JSON.parse(text);
   if (!validSummary(points)) throw new Error("Invalid summary");
+  // Reject a summary that drops a distance, river or crater name, or direction; the page then shows the source items.
+  if (missingFacts(advice, points).length) throw new Error("Incomplete summary");
   return points.map(point => point.trim());
 }
 

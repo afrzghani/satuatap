@@ -9,6 +9,44 @@ export function adviceItems(advice) {
 const placeLimit = /\d+(?:[.,]\d+)?\s*(?:km|kilometer|meter|m)\b|\bradius\b|\b(?:sungai|kali|besuk|lembah|sektor)\b/i;
 const publicInstruction = /\b(masyarakat|warga|pengunjung|pendaki|wisatawan|dilarang|diimbau)\b|^(tidak|jangan|mewaspadai|menjauhi|menghindari|mengantisipasi)\b/i;
 
+const directions = ["barat daya", "barat laut", "timur laut", "tenggara", "utara", "selatan", "timur", "barat"];
+
+function distances(text) {
+  return [...text.matchAll(/(\d+(?:[.,]\d+)?)\s*(kilometer|km|meter|m)\b/gi)].map(([, number, unit]) =>
+    number.replace(",", ".") + " " + (/^k/i.test(unit) ? "km" : "m"));
+}
+
+function placeNames(text) {
+  const names = [];
+  // "Sungai Bedog, Krasak, Bebeng" lists names after one prefix; "Besuk Bang, Besuk Kembar" repeats it.
+  for (const [, first, rest] of text.matchAll(/\b(?:Sungai|Kali|Besuk|Kawah)\s+([A-Z][a-z]+)((?:\s*,\s*(?:dan\s+)?(?!(?:Sungai|Kali|Besuk|Kawah)\b)[A-Z][a-z]+)*)/g)) {
+    names.push(first, ...rest.split(",").map(name => name.replace(/^\s*(?:dan\s+)?/, "").trim()).filter(Boolean));
+  }
+  return names;
+}
+
+// Facts an AI summary must keep from the official text: distances, river/crater names and directions.
+export function missingFacts(advice, points) {
+  const summary = points.join(" ");
+  const kept = new Set(distances(summary));
+  const missing = new Set();
+  for (const distance of distances(advice)) if (!kept.has(distance)) missing.add(distance);
+  for (const name of placeNames(advice)) if (!summary.includes(name)) missing.add(name);
+  // Longer directions first, so "barat daya" is not also counted as "barat".
+  let source = advice, result = summary;
+  for (const direction of directions) {
+    const word = new RegExp("\\b" + direction + "\\b", "gi");
+    const inSource = word.test(source);
+    word.lastIndex = 0;
+    const inResult = word.test(result);
+    word.lastIndex = 0;
+    source = source.replace(word, " ");
+    result = result.replace(word, " ");
+    if (inSource && !inResult) missing.add(direction);
+  }
+  return [...missing];
+}
+
 export function safetyIndices(items) {
   return items.flatMap((item, index) => placeLimit.test(item) || publicInstruction.test(item) ? [index] : []);
 }

@@ -43,10 +43,15 @@ async function lookup(latitude, longitude) {
     }
     return { name, detail: details.join(" · ") || "Keterangan zona belum tersedia." };
   });
-  return {
-    mode: "live", source: "MAGMA Indonesia, PVMBG",
-    district: typeof data.kab_kota === "string" ? data.kab_kota : "",
-    province: typeof data.provinsi === "string" ? data.provinsi : "",
-    publishedAt: null, fetchedAt: new Date().toISOString(), hazards
-  };
+  const district = typeof data.kab_kota === "string" ? data.kab_kota.trim() : "";
+  const province = typeof data.provinsi === "string" ? data.provinsi.trim() : "";
+  const profile = { mode: "live", source: "MAGMA Indonesia, PVMBG", district, province,
+    publishedAt: null, fetchedAt: new Date().toISOString(), hazards };
+  // No region and no layer at all means MAGMA has no map data here (often at sea or off the map edge),
+  // not that the point is outside every hazard zone.
+  if (!district && !province && layers.every(([key]) => data[key] === null)) {
+    return { ...profile, hazards: [],
+      hazardError: "Data bahaya MAGMA untuk titik ini tidak tersedia. Titik mungkin berada di laut atau di luar cakupan peta. Geser pin ke daratan atau periksa peta kawasan rawan bencana di MAGMA Indonesia." };
+  }
+  return profile;
 }

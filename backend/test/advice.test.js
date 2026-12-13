@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { adviceItems, everydayWording, sourceHighlights, withSafetyItems } from "../../frontend/src/advice.js";
+import { adviceItems, everydayWording, missingFacts, sourceHighlights, withSafetyItems } from "../../frontend/src/advice.js";
 import { levelLabel, levelNumber } from "../../frontend/src/level.js";
 import { changesFor } from "../notifications.js";
 
@@ -47,4 +47,28 @@ test("tingkat aktivitas memakai label resmi PVMBG", () => {
   for (const value of [0, 5, 2.5, "", "V", null, undefined]) assert.equal(levelLabel(value), null);
   const result = changesFor({ code: "MER", status: 2, since: "2026-12-12T00:00:00.000Z" }, { value: [{ ga_code: "MER", ga_status: 3 }] }, null);
   assert.deepEqual(result.messages, ["Tingkat aktivitas menurut PVMBG: Level III (Siaga)."]);
+});
+
+// Jawaban gemini-4-hydrogen yang lengkap untuk teks di atas (13 Desember 2026).
+const merapiGemini = [
+  "Masyarakat dilarang melakukan kegiatan apa pun di daerah potensi bahaya guguran lava dan awanpanas, yaitu sektor selatan-barat daya meliputi Sungai Boyong maksimal 5 km serta Sungai Bedog, Krasak, dan Bebeng maksimal 7 km, sektor tenggara meliputi Sungai Woro maksimal 3 km dan Sungai Gendol 5 km, serta radius 3 km dari puncak untuk lontaran material vulkanik bila terjadi letusan eksplosif.",
+  "Suplai magma masih berlangsung sehingga dapat memicu awanpanas guguran di daerah potensi bahaya, dan masyarakat diminta mewaspadai bahaya lahar serta awanpanas guguran (APG) terutama saat terjadi hujan di seputar Gunung Merapi.",
+  "Masyarakat diminta mengantisipasi gangguan akibat abu vulkanik dari erupsi Gunung Merapi."
+];
+const semeruGemini = [
+  "Dilarang melakukan aktivitas apa pun di sektor tenggara sepanjang Besuk Kobokan sejauh 13 km dari puncak (pusat erupsi).",
+  "Di luar jarak 13 km tersebut, dilarang beraktivitas pada jarak 500 meter dari tepi sungai (sempadan sungai) di sepanjang Besuk Kobokan karena berpotensi terkena perluasan awan panas hingga jarak 17 km dari puncak dan aliran lahar.",
+  "Dilarang beraktivitas dalam radius 5 km dari kawah atau puncak Gunung Api Semeru karena rawan bahaya lontaran batu (pijar).",
+  "Waspadai potensi awan panas, guguran lava, dan lahar di sepanjang aliran sungai atau lembah yang berhulu di puncak Gunung Api Semeru, terutama sepanjang Besuk Kobokan, Besuk Bang, Besuk Kembar, dan Besuk Sat, serta potensi lahar pada sungai-sungai kecil anak sungai Besuk Kobokan."
+];
+
+test("ringkasan AI yang lengkap diterima, yang menghilangkan fakta ditolak", () => {
+  assert.deepEqual(missingFacts(merapi, merapiGemini), []);
+  assert.deepEqual(missingFacts(semeru, semeruGemini), []);
+  const changed = merapiGemini.map(point => point.replace("maksimal 7 km", "maksimal 5 km").replace("selatan-barat daya", "selatan"));
+  assert.deepEqual(missingFacts(merapi, changed).sort(), ["7 km", "barat daya"]);
+  const dropped = semeruGemini.map(point => point.replace(", dan Besuk Sat", "").replace("500 meter", "beberapa meter"));
+  assert.deepEqual(missingFacts(semeru, dropped).sort(), ["500 m", "Sat"]);
+  assert.deepEqual(missingFacts("Tidak memasuki radius 500 meter dari Kawah Ratu, Kawah Hirup dan Kawah Paeh.",
+    ["Jangan masuk dalam 500 m dari Kawah Ratu dan Kawah Hirup."]), ["Paeh"]);
 });
