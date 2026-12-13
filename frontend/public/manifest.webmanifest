@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Satu Atap · Rencana Siaga Rumah",
+  "short_name": "Satu Atap",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f6ef",
+  "theme_color": "#174e40",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,421 @@
+{
+    "source":  "Dokumentasi MAGMA OPEN API V2, Daftar Gunung Api Aktif",
+    "sourceUrl":  "https://documenter.getpostman.com/view/8106830/2sBY4Mu1rW",
+    "retrievedAt":  "2026-12-11T16:27:38.3917816Z",
+    "locations":  [
+                      {
+                          "name":  "Agung",
+                          "code":  "AGU",
+                          "latitude":  -8.342,
+                          "longitude":  115.508
+                      },
+                      {
+                          "name":  "Ambang",
+                          "code":  "AMB",
+                          "latitude":  0.75,
+                          "longitude":  124.42
+                      },
+                      {
+                          "name":  "Anak Krakatau",
+                          "code":  "KRA",
+                          "latitude":  -6.102,
+                          "longitude":  105.423
+                      },
+                      {
+                          "name":  "Anak Ranakah",
+                          "code":  "RAN",
+                          "latitude":  -8.62,
+                          "longitude":  120.52
+                      },
+                      {
+                          "name":  "Arjuno Welirang",
+                          "code":  "WEL",
+                          "latitude":  -7.725,
+                          "longitude":  112.58
+                      },
+                      {
+                          "name":  "Awu",
+                          "code":  "AWU",
+                          "latitude":  3.682846,
+                          "longitude":  125.45598
+                      },
+                      {
+                          "name":  "Banda Api",
+                          "code":  "BAN",
+                          "latitude":  -4.523,
+                          "longitude":  129.881
+                      },
+                      {
+                          "name":  "Batur",
+                          "code":  "BAT",
+                          "latitude":  -8.242,
+                          "longitude":  115.375
+                      },
+                      {
+                          "name":  "Batutara",
+                          "code":  "TAR",
+                          "latitude":  -7.792,
+                          "longitude":  123.579
+                      },
+                      {
+                          "name":  "Bromo",
+                          "code":  "BRO",
+                          "latitude":  -7.942,
+                          "longitude":  112.95
+                      },
+                      {
+                          "name":  "Bur Ni Telong",
+                          "code":  "TEL",
+                          "latitude":  4.769,
+                          "longitude":  96.821
+                      },
+                      {
+                          "name":  "Ciremai",
+                          "code":  "CER",
+                          "latitude":  -6.892,
+                          "longitude":  108.4
+                      },
+                      {
+                          "name":  "Colo",
+                          "code":  "COL",
+                          "latitude":  -0.162,
+                          "longitude":  121.601
+                      },
+                      {
+                          "name":  "Dempo",
+                          "code":  "DEM",
+                          "latitude":  -4.03,
+                          "longitude":  103.13
+                      },
+                      {
+                          "name":  "Dieng",
+                          "code":  "DIE",
+                          "latitude":  -7.2,
+                          "longitude":  109.92
+                      },
+                      {
+                          "name":  "Dukono",
+                          "code":  "DUK",
+                          "latitude":  1.693,
+                          "longitude":  127.894
+                      },
+                      {
+                          "name":  "Ebulobo",
+                          "code":  "EBU",
+                          "latitude":  -8.82,
+                          "longitude":  121.18
+                      },
+                      {
+                          "name":  "Egon",
+                          "code":  "EGO",
+                          "latitude":  -8.676,
+                          "longitude":  122.455
+                      },
+                      {
+                          "name":  "Galunggung",
+                          "code":  "GAL",
+                          "latitude":  -7.25,
+                          "longitude":  108.058
+                      },
+                      {
+                          "name":  "Gamalama",
+                          "code":  "GML",
+                          "latitude":  0.8,
+                          "longitude":  127.33
+                      },
+                      {
+                          "name":  "Gamkonora",
+                          "code":  "GMK",
+                          "latitude":  1.38,
+                          "longitude":  127.53
+                      },
+                      {
+                          "name":  "Gede",
+                          "code":  "GED",
+                          "latitude":  -6.77,
+                          "longitude":  106.965
+                      },
+                      {
+                          "name":  "Guntur",
+                          "code":  "GUN",
+                          "latitude":  -7.143,
+                          "longitude":  107.84
+                      },
+                      {
+                          "name":  "Hobal",
+                          "code":  "HOB",
+                          "latitude":  -8.5444,
+                          "longitude":  123.585
+                      },
+                      {
+                          "name":  "Ibu",
+                          "code":  "IBU",
+                          "latitude":  1.488,
+                          "longitude":  127.63
+                      },
+                      {
+                          "name":  "Ijen",
+                          "code":  "IJE",
+                          "latitude":  -8.058,
+                          "longitude":  114.242
+                      },
+                      {
+                          "name":  "Ile Werung",
+                          "code":  "WER",
+                          "latitude":  -8.53,
+                          "longitude":  123.57
+                      },
+                      {
+                          "name":  "Ili Boleng",
+                          "code":  "BOL",
+                          "latitude":  -8.342,
+                          "longitude":  123.258
+                      },
+                      {
+                          "name":  "Ili Lewotolok",
+                          "code":  "LEW",
+                          "latitude":  -8.272,
+                          "longitude":  123.505
+                      },
+                      {
+                          "name":  "Inielika",
+                          "code":  "LIK",
+                          "latitude":  -8.73,
+                          "longitude":  120.98
+                      },
+                      {
+                          "name":  "Inierie",
+                          "code":  "RIE",
+                          "latitude":  -8.875,
+                          "longitude":  120.95
+                      },
+                      {
+                          "name":  "Iya",
+                          "code":  "IYA",
+                          "latitude":  -8.897,
+                          "longitude":  121.645
+                      },
+                      {
+                          "name":  "Kaba",
+                          "code":  "KAB",
+                          "latitude":  -3.52,
+                          "longitude":  102.62
+                      },
+                      {
+                          "name":  "Karangetang",
+                          "code":  "KAR",
+                          "latitude":  2.78,
+                          "longitude":  125.406
+                      },
+                      {
+                          "name":  "Kelimutu",
+                          "code":  "KLM",
+                          "latitude":  -8.77,
+                          "longitude":  121.82
+                      },
+                      {
+                          "name":  "Kelud",
+                          "code":  "KLD",
+                          "latitude":  -7.93,
+                          "longitude":  112.308
+                      },
+                      {
+                          "name":  "Kerinci",
+                          "code":  "KER",
+                          "latitude":  -1.697,
+                          "longitude":  101.264
+                      },
+                      {
+                          "name":  "Kie Besi",
+                          "code":  "KIE",
+                          "latitude":  0.32,
+                          "longitude":  127.4
+                      },
+                      {
+                          "name":  "Lamongan",
+                          "code":  "LAM",
+                          "latitude":  -7.979,
+                          "longitude":  113.342
+                      },
+                      {
+                          "name":  "Lereboleng",
+                          "code":  "LER",
+                          "latitude":  -8.365,
+                          "longitude":  122.833
+                      },
+                      {
+                          "name":  "Lewotobi Laki-laki",
+                          "code":  "LWK",
+                          "latitude":  -8.5389,
+                          "longitude":  122.7682
+                      },
+                      {
+                          "name":  "Lewotobi Perempuan",
+                          "code":  "LWP",
+                          "latitude":  -8.5539,
+                          "longitude":  122.7805
+                      },
+                      {
+                          "name":  "Lokon",
+                          "code":  "LOK",
+                          "latitude":  1.358,
+                          "longitude":  124.792
+                      },
+                      {
+                          "name":  "Mahawu",
+                          "code":  "MAH",
+                          "latitude":  1.352,
+                          "longitude":  124.865
+                      },
+                      {
+                          "name":  "Marapi",
+                          "code":  "MAR",
+                          "latitude":  -0.381,
+                          "longitude":  100.473
+                      },
+                      {
+                          "name":  "Merapi",
+                          "code":  "MER",
+                          "latitude":  -7.542,
+                          "longitude":  110.442
+                      },
+                      {
+                          "name":  "Papandayan",
+                          "code":  "PAP",
+                          "latitude":  -7.32,
+                          "longitude":  107.73
+                      },
+                      {
+                          "name":  "Peut Sague",
+                          "code":  "PEU",
+                          "latitude":  4.914,
+                          "longitude":  96.329
+                      },
+                      {
+                          "name":  "Raung",
+                          "code":  "RAU",
+                          "latitude":  -8.125,
+                          "longitude":  114.042
+                      },
+                      {
+                          "name":  "Rinjani",
+                          "code":  "RIN",
+                          "latitude":  -8.42,
+                          "longitude":  116.47
+                      },
+                      {
+                          "name":  "Rokatenda",
+                          "code":  "ROK",
+                          "latitude":  -8.32,
+                          "longitude":  121.708
+                      },
+                      {
+                          "name":  "Ruang",
+                          "code":  "RUA",
+                          "latitude":  2.3031,
+                          "longitude":  125.3667
+                      },
+                      {
+                          "name":  "Salak",
+                          "code":  "SAL",
+                          "latitude":  -6.72,
+                          "longitude":  106.73
+                      },
+                      {
+                          "name":  "Sangeangapi",
+                          "code":  "SAN",
+                          "latitude":  -8.2,
+                          "longitude":  119.07
+                      },
+                      {
+                          "name":  "Semeru",
+                          "code":  "SMR",
+                          "latitude":  -8.108,
+                          "longitude":  112.92
+                      },
+                      {
+                          "name":  "Seulawah Agam",
+                          "code":  "SEU",
+                          "latitude":  5.448,
+                          "longitude":  95.658
+                      },
+                      {
+                          "name":  "Sinabung",
+                          "code":  "SIN",
+                          "latitude":  3.17,
+                          "longitude":  98.392
+                      },
+                      {
+                          "name":  "Sirung",
+                          "code":  "SIR",
+                          "latitude":  -8.508,
+                          "longitude":  124.13
+                      },
+                      {
+                          "name":  "Slamet",
+                          "code":  "SLA",
+                          "latitude":  -7.242,
+                          "longitude":  109.208
+                      },
+                      {
+                          "name":  "Soputan",
+                          "code":  "SOP",
+                          "latitude":  1.1145,
+                          "longitude":  124.737
+                      },
+                      {
+                          "name":  "Sorikmarapi",
+                          "code":  "SOR",
+                          "latitude":  0.686,
+                          "longitude":  99.537
+                      },
+                      {
+                          "name":  "Sumbing",
+                          "code":  "SBG",
+                          "latitude":  -7.384,
+                          "longitude":  110.07
+                      },
+                      {
+                          "name":  "Sundoro",
+                          "code":  "SUN",
+                          "latitude":  -7.3,
+                          "longitude":  109.992
+                      },
+                      {
+                          "name":  "Talang",
+                          "code":  "TAL",
+                          "latitude":  -0.978,
+                          "longitude":  100.679
+                      },
+                      {
+                          "name":  "Tambora",
+                          "code":  "TAM",
+                          "latitude":  -8.25,
+                          "longitude":  118
+                      },
+                      {
+                          "name":  "Tandikat",
+                          "code":  "TAN",
+                          "latitude":  -0.39,
+                          "longitude":  100.331
+                      },
+                      {
+                          "name":  "Tangkoko",
+                          "code":  "TGK",
+                          "latitude":  1.518,
+                          "longitude":  125.185
+                      },
+                      {
+                          "name":  "Tangkuban Parahu",
+                          "code":  "TPR",
+                          "latitude":  -6.77,
+                          "longitude":  107.6
+                      },
+                      {
+                          "name":  "Wurlali",
+                          "code":  "WUR",
+                          "latitude":  -7.125,
+                          "longitude":  128.675
+                      }
+                  ]
+}

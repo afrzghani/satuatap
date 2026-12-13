@@ -1,0 +1,10 @@
+node_modules/
+.sigap/
+dist/
+.env
+.env.*
+.env.example
+*.log
+
+/README.private.md
+/HANDOVER.md
