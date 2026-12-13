@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { adviceItems, everydayWording, sourceHighlights, validSelection } from "./advice.js";
+import { adviceItems, everydayWording, sourceHighlights, validSelection, withSafetyItems } from "./advice.js";
 import { summaryStorageKey } from "./offline.js";
 
 function readSelection() {
@@ -52,7 +52,7 @@ export default function AdviceSummary({ report, online }) {
     return () => controller.abort();
   }, [online, report.summaryEnabled, key, items.length, hasAi]);
 
-  const fallbackShown = hasIndices ? selection.indices.map(i => items[i]) : sourceHighlights(items);
+  const fallbackShown = hasIndices ? withSafetyItems(selection.indices, items).map(i => items[i]) : sourceHighlights(items);
   const fallbackPlain = fallbackShown.map(everydayWording);
   const shown = hasGemini ? selection.summary : fallbackPlain;
   const simplified = hasAi || fallbackPlain.some((part, i) => part !== fallbackShown[i]);

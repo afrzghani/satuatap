@@ -1,7 +1,16 @@
 // Keep qualifications and geographic limits in the same item as the original instruction.
 export function adviceItems(advice) {
-  return advice.trim().split(/\r?\n(?=[ \t]*\d{1,2}[.)][ \t]+)/)
+  // Some reports start with a bare "Rekomendasi" heading line; it is not an instruction.
+  return advice.trim().replace(/^rekomendasi[ \t]*:?[ \t]*\r?\n/i, "").split(/\r?\n(?=[ \t]*\d{1,2}[.)][ \t]+)/)
     .map(part => part.trim().replace(/^\d{1,2}[.)][ \t]+/, "")).filter(Boolean);
+}
+
+// Distances, radii, sectors and river names define where a prohibition applies.
+const placeLimit = /\d+(?:[.,]\d+)?\s*(?:km|kilometer|meter|m)\b|\bradius\b|\b(?:sungai|kali|besuk|lembah|sektor)\b/i;
+const publicInstruction = /\b(masyarakat|warga|pengunjung|pendaki|wisatawan|dilarang|diimbau)\b|^(tidak|jangan|mewaspadai|menjauhi|menghindari|mengantisipasi)\b/i;
+
+export function safetyIndices(items) {
+  return items.flatMap((item, index) => placeLimit.test(item) || publicInstruction.test(item) ? [index] : []);
 }
 
 export function validSelection(indices, length) {
@@ -12,13 +21,15 @@ export function validSelection(indices, length) {
 
 export function sourceHighlights(items) {
   if (items.length <= 3) return items;
-  const indices = new Set([0]);
-  for (const [index, item] of items.entries()) {
-    if (/\b(masyarakat|warga|pengunjung|pendaki|wisatawan|dilarang|diimbau)\b/i.test(item)) indices.add(index);
-    if (indices.size === 3) break;
-  }
+  // Never drop an item that limits where or how people may be active; drop only background notes.
+  const indices = safetyIndices(items);
   // If there is no clear public instruction, keep the complete source in view.
-  return indices.size > 1 ? [...indices].map(i => items[i]) : items;
+  return indices.length ? indices.map(i => items[i]) : items;
+}
+
+// An AI selection may add context but must not hide a safety item.
+export function withSafetyItems(indices, items) {
+  return [...new Set([...indices, ...safetyIndices(items)])].sort((a, b) => a - b);
 }
 
 export function everydayWording(text) {
