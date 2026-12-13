@@ -4,6 +4,7 @@ import LocationPicker, { coordinates } from "./LocationPicker.jsx";
 import FamilyPlan from "./FamilyPlan.jsx";
 import AdviceSummary from "./AdviceSummary.jsx";
 import Monitor from "./Monitor.jsx";
+import DisasterEducation, { guides } from "./DisasterEducation.jsx";
 import ReportLanguage from "./ReportLanguage.jsx";
 import { levelLabel, levelNumber } from "./level.js";
 import { readPack, readFamily, storePack, removePack, useOfflineSupport } from "./offline.js";
@@ -44,17 +45,24 @@ const destinations = [
   { id: "lokasi", label: "Lokasi", icon: <><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></> },
   { id: "paket", label: "Paket rumah", icon: <><path d="m3 10 9-7 9 7M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></> },
   { id: "pantau", label: "Pantau", icon: <><path d="M3 12h4l3-7 4 14 3-7h4"/></> },
+  { id: "edukasi", label: "Edukasi", icon: <path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/> },
 ];
 
-function currentScreen() {
-  return destinations.find(item => "#" + item.id === window.location.hash)?.id ?? "keluarga";
+const familyRoutes = new Set(["keluarga/kartu", "keluarga/latihan",
+  ...Object.keys(guides).map(id => "keluarga/latihan/" + id)]);
+
+function currentRoute() {
+  const route = window.location.hash.slice(1);
+  return familyRoutes.has(route) || destinations.some(item => item.id === route) ? route : "keluarga";
 }
 
 function App() {
   const { online, ready, problem } = useOfflineSupport();
   const [pack, setPack] = useState(readPack);
   const [profile, setProfile] = useState(pack?.profile ?? null);
-  const [screen, setScreen] = useState(currentScreen);
+  const [route, setRoute] = useState(currentRoute);
+  const [screen, familyView, scenarioId] = route.split("/");
+  const [educationTopic, setEducationTopic] = useState(scenarioId ?? "gempa");
   const [family, setFamily] = useState(readFamily);
   const [point, setPoint] = useState(profile?.location ?? null);
   const [busy, setBusy] = useState(false);
@@ -65,7 +73,7 @@ function App() {
   useEffect(() => {
     function followLink() {
       controller.current?.abort(); setBusy(false); setError(""); setConfirmDelete(false);
-      setScreen(currentScreen());
+      setRoute(currentRoute());
     }
     window.addEventListener("hashchange", followLink);
     return () => window.removeEventListener("hashchange", followLink);
@@ -76,15 +84,15 @@ function App() {
     return () => window.removeEventListener("storage", syncFamily);
   }, []);
   useEffect(() => {
-    const id = "#" + screen;
+    const id = "#" + route;
     if (window.location.hash !== id) window.history.replaceState(null, "", id);
     document.title = destinations.find(item => item.id === screen).label + " · Satu Atap";
     document.querySelector("main h1")?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-  }, [screen]);
+  }, [screen, route]);
   const navigate = useCallback(next => {
     if (window.location.hash !== "#" + next) window.history.pushState(null, "", "#" + next);
-    setScreen(next);
+    setRoute(next);
   }, []);
   const pick = useCallback(next => {
     controller.current?.abort();
@@ -160,8 +168,10 @@ function App() {
       <main className="wrap empty"><h1 tabIndex="-1">Lokasi rumah</h1><p>Peta dan pencarian alamat bisa dibuka saat terhubung ke internet.</p>
         <a className="action-link" href={profile ? "#paket" : "#keluarga"}>{profile ? "Buka paket rumah" : "Buka rencana keluarga"}</a></main>)}
     {screen === "keluarga" && <main className="wrap family-page"><h1 tabIndex="-1">Rencana keluarga</h1>
-      <FamilyPlan family={family} onSaved={setFamily} profile={profile} ready={ready}/></main>}
+      <FamilyPlan family={family} onSaved={setFamily} profile={profile} ready={ready}
+        view={familyView ?? "home"} scenario={guides[scenarioId]} navigate={navigate}/></main>}
     {screen === "pantau" && <Monitor profile={profile} online={online} ready={ready}/>}
+    {screen === "edukasi" && <DisasterEducation hazard={educationTopic} onHazardChange={setEducationTopic}/>}
     <footer className="wrap"><strong>MAGMA Indonesia, PVMBG</strong><span>Bukan kanal peringatan resmi PVMBG.</span></footer>
   </>;
 }

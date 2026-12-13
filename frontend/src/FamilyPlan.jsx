@@ -30,8 +30,7 @@ const lists = [
   }
 ];
 
-export default function FamilyPlan({ family, onSaved, profile, ready }) {
-  const [view, setView] = useState("home");
+export default function FamilyPlan({ family, onSaved, profile, ready, view, scenario, navigate }) {
   const [shareDetails, setShareDetails] = useState(false);
   const section = useRef(null);
   const lastView = useRef(view);
@@ -51,6 +50,14 @@ export default function FamilyPlan({ family, onSaved, profile, ready }) {
   const draft = { ...family, ...unsaved };
   const text = key => typeof draft[key] === "string" ? draft[key] : "";
   const hasPlan = ["meeting", "backup", "contact", "phone", "pickup", "notes"].some(key => text(key).trim());
+  const summary = <dl className="plan-summary">
+    <div><dt>Titik kumpul</dt><dd>{text("meeting").trim() || "Belum ditentukan"}</dd></div>
+    {text("backup").trim() && <div><dt>Titik kumpul cadangan</dt><dd>{text("backup")}</dd></div>}
+    <div><dt>Kontak darurat</dt><dd>{text("contact").trim() || "Belum diisi"}</dd></div>
+    {text("phone") && <div><dt>Nomor telepon</dt><dd>{phoneLink(text("phone")) ? <a href={phoneLink(text("phone"))}>Telepon {text("phone")}</a> : text("phone")}</dd></div>}
+    <div><dt>Kesepakatan penjemputan</dt><dd>{text("pickup").trim() || "Belum ditentukan"}</dd></div>
+    {view === "kartu" && text("notes").trim() && <div><dt>Catatan keluarga</dt><dd>{text("notes")}</dd></div>}
+  </dl>;
   const members = draft.members ?? {};
   const recall = validRecall(family?.recall) ? family.recall : null;
   const review = recall?.review.length ? recall.review : [];
@@ -77,7 +84,8 @@ export default function FamilyPlan({ family, onSaved, profile, ready }) {
     shareDetails && text("pickup") && "Penjemputan: " + text("pickup"),
     ...duties.map(m => m.name + ": " + m.duty)].filter(Boolean).join("\n");
   function openView(next) {
-    setView(next); setEditing(false); setTab("Rencana"); setConfirmReset(false); setMessage(""); setShareDetails(false);
+    navigate(next === "home" ? "keluarga" : "keluarga/" + next);
+    setEditing(false); setTab("Rencana"); setConfirmReset(false); setMessage(""); setShareDetails(false);
   }
   function nextAction() {
     setMessage(""); setConfirmReset(false);
@@ -106,19 +114,25 @@ export default function FamilyPlan({ family, onSaved, profile, ready }) {
       setUnsaved(previous => ({ ...previous, [key]: value }));
     }
   }
-  if (view === "home") return <div className="family family-start" ref={section} tabIndex={-1} aria-label="Pilihan keluarga">
-    <section className="paper plan-card"><h2>Kalau kita terpisah</h2>
+  if (view === "home") {
+    const practice = <section className="paper plan-card"><h2>Kalau kita terpisah</h2>
       <p>Ajak satu anggota keluarga membahas siapa yang dihubungi ketika kalian berada di tempat berbeda.</p>
       {review.length > 0 && <p className="recall-flag">Ada kesepakatan yang ditandai untuk dibahas lagi.</p>}
-      <button className="plan-action" onClick={() => openView("exercise")}>{review.length ? "Latihan lagi" : "Latihan bersama"}</button></section>
-    <section className="family-card-entry"><h2>Kartu siaga keluarga</h2>
-      <p>{hasPlan ? "Baca kembali kontak dan tempat bertemu yang sudah disepakati." : "Simpan kontak, tempat bertemu, dan pembagian tugas di perangkat ini."}</p>
-      <button onClick={() => openView("card")}>Buka kartu keluarga</button>
-      {ready && <small className="offline-receipt">Siap dibuka offline di perangkat ini.</small>}</section>
-  </div>;
-  if (view === "exercise") return <div className="family" ref={section} tabIndex={-1} aria-label="Latihan bersama">
+      <button className="plan-action" onClick={() => openView("latihan")}>{review.length ? "Latihan lagi" : "Latihan bersama"}</button></section>;
+    return <div className="family family-start" ref={section} tabIndex={-1} aria-label="Pilihan keluarga">
+      {!hasPlan && practice}
+      <section className={hasPlan ? "paper plan-card" : "family-card-entry"}><h2>Kartu siaga keluarga</h2>
+        {hasPlan ? summary : <p>Simpan kontak, tempat bertemu, dan pembagian tugas di perangkat ini.</p>}
+        <button onClick={() => openView("kartu")}>Buka kartu keluarga</button>
+        {ready && <small className="offline-receipt">Siap dibuka offline di perangkat ini.</small>}
+      </section>
+      {hasPlan && practice}
+    </div>;
+  }
+  if (view === "latihan") return <div className="family" ref={section} tabIndex={-1} aria-label="Latihan bersama">
     <button className="back-family" onClick={() => openView("home")}>← Beranda keluarga</button>
-    <FamilyExercise family={family} report={profile?.volcano?.report} onComplete={updated => { onSaved(updated); openView("card"); }}/>
+    <FamilyExercise key={scenario?.name ?? "umum"} scenario={scenario} family={family} onSaved={onSaved}
+      report={profile?.volcano?.report} onComplete={updated => { onSaved(updated); openView("kartu"); }}/>
   </div>;
   return <div className="family" ref={section} tabIndex={-1} aria-label="Kartu siaga keluarga">
     <button className="back-family" onClick={() => openView("home")}>← Beranda keluarga</button>
@@ -127,7 +141,7 @@ export default function FamilyPlan({ family, onSaved, profile, ready }) {
         {recall && " · Coba ingat bersama: " + recall.remembered + " dari " + recall.total + " sama"}</p>}</div>
     {review.length > 0 && <section className="recall-flag" aria-label="Perlu dibahas lagi">
       <p><strong>Perlu dibahas lagi:</strong> {review.includes("all") ? "seluruh kesepakatan" : review.map(agreementLabel).join(", ")}.</p>
-      <div className="tools"><button className="plan-action" onClick={() => openView("exercise")}>Latihan lagi</button>
+      <div className="tools"><button className="plan-action" onClick={() => openView("latihan")}>Latihan lagi</button>
         <button className="link" onClick={() => change("recall", { ...recall, review: [] })}>Tandai sudah dibahas</button></div>
     </section>}
     {tab === "Checklist" && <section className="readiness" aria-labelledby="readiness-title">
@@ -151,14 +165,7 @@ export default function FamilyPlan({ family, onSaved, profile, ready }) {
         {text("phone") && !phoneLink(text("phone")) && <small>Masukkan nomor telepon agar bisa diketuk untuk menelepon.</small>}
         <label>Catatan keluarga<textarea rows={3} value={text("notes")} maxLength={2000} onChange={e => change("notes", e.target.value)} placeholder="Misalnya, siapa yang membawa tas siaga?" /></label>
         <small>Perubahan tersimpan otomatis di perangkat ini.</small>
-      </div> : hasPlan ? <dl className="plan-summary">
-        <div><dt>Titik kumpul</dt><dd>{text("meeting").trim() || "Belum ditentukan"}</dd></div>
-        {text("backup").trim() && <div><dt>Titik kumpul cadangan</dt><dd>{text("backup")}</dd></div>}
-        <div><dt>Kontak darurat</dt><dd>{text("contact").trim() || "Belum diisi"}</dd></div>
-        {text("phone") && <div><dt>Nomor telepon</dt><dd>{phoneLink(text("phone")) ? <a href={phoneLink(text("phone"))}>Telepon {text("phone")}</a> : text("phone")}</dd></div>}
-        {text("pickup") && <div><dt>Kesepakatan penjemputan</dt><dd>{text("pickup")}</dd></div>}
-        {text("notes").trim() && <div><dt>Catatan keluarga</dt><dd>{text("notes")}</dd></div>}
-      </dl> : <p>Kalau terpisah, di mana keluarga akan berkumpul dan siapa yang bisa dihubungi?</p>}
+      </div> : hasPlan ? summary : <p>Kalau terpisah, di mana keluarga akan berkumpul dan siapa yang bisa dihubungi?</p>}
       <button className="plan-action" onClick={() => setEditing(!editing)}>{editing ? "Lihat ringkasan" : hasPlan ? "Ubah rencana" : "Isi rencana keluarga"}</button>
     </section>
     {(hasPlan || duties.length > 0) && !editing && <details className="paper family-share">

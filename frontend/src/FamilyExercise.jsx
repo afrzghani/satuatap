@@ -4,7 +4,7 @@ import { agreementLabel, agreements, recallItems, recallRecord, recallResult } f
 
 const saveError = "Kartu belum tersimpan. Jawaban masih ada di layar ini. Periksa penyimpanan lalu coba lagi.";
 
-export default function FamilyExercise({ family, report, onComplete }) {
+export default function FamilyExercise({ family, report, scenario, onSaved, onComplete }) {
   const [step, setStep] = useState("question");
   const [edits, setEdits] = useState({});
   const [error, setError] = useState("");
@@ -13,6 +13,14 @@ export default function FamilyExercise({ family, report, onComplete }) {
   const [shown, setShown] = useState(false);
   const [marks, setMarks] = useState({});
   const value = key => edits[key] ?? family?.[key] ?? "";
+  const requiredKey = scenario?.field ?? "contact";
+  const fields = scenario ? agreements.filter(([key]) => key === requiredKey) : agreements;
+
+  function hasAnswer() {
+    if (value(requiredKey).trim()) return true;
+    setError("Isi kesepakatan untuk " + agreementLabel(requiredKey).toLowerCase() + " terlebih dahulu.");
+    return false;
+  }
 
   function saveAgreement(extra = {}) {
     const changes = Object.fromEntries(Object.entries(edits).map(([key, val]) => [key, val.trim()]));
@@ -20,17 +28,20 @@ export default function FamilyExercise({ family, report, onComplete }) {
   }
   function finish(event) {
     event.preventDefault();
-    if (!value("contact").trim()) { setError("Sepakati satu kontak penghubung dulu."); return; }
+    if (!hasAnswer()) return;
     try { onComplete(saveAgreement({ practicedAt: new Date().toISOString() })); }
     catch { setError(saveError); }
   }
   function startRecall(event) {
     const form = event.currentTarget.form;
-    if (!form.reportValidity()) return;
+    if (!form.reportValidity() || !hasAnswer()) return;
     try {
       const saved = saveAgreement();
+      onSaved(saved);
+      const answers = recallItems(saved);
       setEdits({});
-      setItems(recallItems(saved)); setIndex(0); setShown(false); setMarks({}); setError("");
+      setItems(scenario ? answers.filter(answer => answer.key === requiredKey) : answers);
+      setIndex(0); setShown(false); setMarks({}); setError("");
       setStep("recall");
     } catch { setError(saveError); }
   }
@@ -51,16 +62,17 @@ export default function FamilyExercise({ family, report, onComplete }) {
   const item = items[index];
   const result = step === "result" ? recallResult(items, marks) : null;
   return <section className="paper exercise">
-    <h2>{step === "recall" || step === "result" ? "Coba ingat bersama" : "Kalau kita terpisah"}</h2>
+    <h2>{step === "recall" || step === "result" ? "Coba ingat bersama" : scenario ? "Latihan keluarga · " + scenario.name : "Kalau kita terpisah"}</h2>
     {step === "question" && <>
-      <p className="exercise-question">Satu orang sedang di sekolah, yang lain di tempat kerja. Kalau telepon sulit tersambung, siapa yang akan kalian coba hubungi?</p>
-      <p>Jawab bergantian sebelum membuka kartu. Lalu bandingkan siapa yang kalian sebut dan di mana kalian berharap bertemu.</p>
+      <p className="exercise-question">{scenario?.question ?? "Satu orang sedang di sekolah, yang lain di tempat kerja. Kalau telepon sulit tersambung, siapa yang akan kalian coba hubungi?"}</p>
+      <p>Jawab bergantian sebelum membuka kartu, lalu bandingkan jawaban kalian.</p>
       <button className="plan-action" onClick={() => setStep("agree")}>Kami sudah menjawab</button>
     </>}
     {step === "agree" && <form className="practice-form" onSubmit={finish}>
-      <p>Apakah jawaban kalian sama? Bahas perbedaannya, lalu tulis kesepakatan yang bisa kalian ingat bersama.</p>
-      {agreements.map(([key, label, hint]) => <label key={key}>{label}{key !== "contact" && " (opsional)"}
-        <input autoFocus={key === "meeting"} maxLength={240} required={key === "contact"} value={value(key)}
+      <p>{scenario ? "Bandingkan jawaban kalian. Kesepakatan di bawah ini tersimpan di kartu keluarga dan juga digunakan dalam latihan lain." :
+        "Apakah jawaban kalian sama? Bahas perbedaannya, lalu tulis kesepakatan yang bisa kalian ingat bersama."}</p>
+      {fields.map(([key, label, hint], index) => <label key={key}>{label}{key !== requiredKey && " (opsional)"}
+        <input autoFocus={index === 0} maxLength={240} required={key === requiredKey} value={value(key)}
           placeholder={hint} onChange={e => setEdits({ ...edits, [key]: e.target.value })}/></label>)}
       {error && <p role="alert">{error}</p>}
       <div className="tools">
@@ -95,7 +107,7 @@ export default function FamilyExercise({ family, report, onComplete }) {
       </div>
     </div>}
     {step === "recall" && !item && <p>Belum ada kesepakatan untuk diingat. <button className="link" onClick={() => setStep("agree")}>Isi kesepakatan</button></p>}
-    {report?.value?.advice && step !== "recall" && <details><summary>Bahas laporan gunung di sekitar rumah</summary>
+    {report?.value?.advice && (!scenario || scenario.name === "Erupsi gunung api") && step !== "recall" && <details><summary>Bahas laporan gunung di sekitar rumah</summary>
       <small>MAGMA Indonesia, PVMBG · Laporan {report.value.date}</small>
       <p className="advice">{report.value.advice}</p>
       <p>Tempat mana yang kalian kenal dalam laporan ini? Apa yang perlu ditanyakan kepada petugas setempat?</p>
