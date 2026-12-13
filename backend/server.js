@@ -19,6 +19,8 @@ app.use((_req, res, next) => {
   res.set("X-Content-Type-Options", "nosniff");
   res.set("Referrer-Policy", "strict-origin-when-cross-origin");
   res.set("X-Frame-Options", "DENY");
+  res.set("Permissions-Policy", "camera=(), microphone=(), payment=(), geolocation=(self)");
+  if (process.env.TLS_CERT_FILE) res.set("Strict-Transport-Security", "max-age=31536000");
   if (production) res.set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
   next();
 });
@@ -37,7 +39,8 @@ app.post("/api/location-profile", async (req, res) => {
       !Number.isFinite(longitude) || Math.abs(longitude) > 180) {
     return res.status(400).json({ error: "Koordinat di luar rentang atau bukan angka." });
   }
-  if (mode !== "live" || latitude < -11.5 || latitude > 6.5 || longitude < 94.5 || longitude > 141.5) {
+  if (mode !== "live") return res.status(400).json({ error: "Mode profil tidak dikenal." });
+  if (latitude < -11.5 || latitude > 6.5 || longitude < 94.5 || longitude > 141.5) {
     return res.status(400).json({ error: "Pilih titik di wilayah cakupan MAGMA Indonesia." });
   }
   if (inFlight >= 16) return res.set("Retry-After", "5").status(429).json({ error: "Server sedang sibuk. Coba lagi sebentar." });

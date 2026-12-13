@@ -1,41 +1,101 @@
 import React, { useState } from "react";
 import { updateFamilyFields } from "./offline.js";
+import { agreementLabel, agreements, recallItems, recallRecord, recallResult } from "./recall.js";
 
-const fields = [
-  ["contact", "Siapa kontak penghubung keluarga?", "Misalnya, orang dewasa yang kalian sepakati"],
-  ["pickup", "Bagaimana kesepakatan penjemputannya?", "Untuk anak sekolah, ikuti prosedur penjemputan sekolah"],
-  ["backup", "Di mana titik temu cadangan?", "Tempat yang sama-sama kalian kenal"]
-];
+const saveError = "Kartu belum tersimpan. Jawaban masih ada di layar ini. Periksa penyimpanan lalu coba lagi.";
 
 export default function FamilyExercise({ family, report, onComplete }) {
-  const [compare, setCompare] = useState(false);
+  const [step, setStep] = useState("question");
   const [edits, setEdits] = useState({});
   const [error, setError] = useState("");
+  const [items, setItems] = useState([]);
+  const [index, setIndex] = useState(0);
+  const [shown, setShown] = useState(false);
+  const [marks, setMarks] = useState({});
   const value = key => edits[key] ?? family?.[key] ?? "";
+
+  function saveAgreement(extra = {}) {
+    const changes = Object.fromEntries(Object.entries(edits).map(([key, val]) => [key, val.trim()]));
+    return updateFamilyFields(() => ({ ...changes, ...extra }));
+  }
   function finish(event) {
     event.preventDefault();
     if (!value("contact").trim()) { setError("Sepakati satu kontak penghubung dulu."); return; }
-    try {
-      const changes = Object.fromEntries(Object.entries(edits).map(([key, val]) => [key, val.trim()]));
-      const updated = updateFamilyFields(() => ({ ...changes, practicedAt: new Date().toISOString() }));
-      onComplete(updated);
-    } catch { setError("Kartu belum tersimpan. Jawaban masih ada di layar ini. Periksa penyimpanan lalu coba lagi."); }
+    try { onComplete(saveAgreement({ practicedAt: new Date().toISOString() })); }
+    catch { setError(saveError); }
   }
+  function startRecall(event) {
+    const form = event.currentTarget.form;
+    if (!form.reportValidity()) return;
+    try {
+      const saved = saveAgreement();
+      setEdits({});
+      setItems(recallItems(saved)); setIndex(0); setShown(false); setMarks({}); setError("");
+      setStep("recall");
+    } catch { setError(saveError); }
+  }
+  function mark(key, answer) {
+    setMarks({ ...marks, [key]: answer });
+  }
+  function next() {
+    if (index + 1 < items.length) { setIndex(index + 1); setShown(false); }
+    else setStep("result");
+  }
+  function complete(markForReview) {
+    const result = recallResult(items, marks);
+    try {
+      onComplete(updateFamilyFields(() => ({ practicedAt: new Date().toISOString(), recall: recallRecord(result, markForReview) })));
+    } catch { setError("Hasil latihan belum tersimpan. Periksa penyimpanan lalu coba lagi."); }
+  }
+
+  const item = items[index];
+  const result = step === "result" ? recallResult(items, marks) : null;
   return <section className="paper exercise">
-    <h2>Kalau kita terpisah</h2>
-    {!compare ? <>
+    <h2>{step === "recall" || step === "result" ? "Coba ingat bersama" : "Kalau kita terpisah"}</h2>
+    {step === "question" && <>
       <p className="exercise-question">Satu orang sedang di sekolah, yang lain di tempat kerja. Kalau telepon sulit tersambung, siapa yang akan kalian coba hubungi?</p>
       <p>Jawab bergantian sebelum membuka kartu. Lalu bandingkan siapa yang kalian sebut dan di mana kalian berharap bertemu.</p>
-      <button className="plan-action" onClick={() => setCompare(true)}>Kami sudah menjawab</button>
-    </> : <form className="practice-form" onSubmit={finish}>
+      <button className="plan-action" onClick={() => setStep("agree")}>Kami sudah menjawab</button>
+    </>}
+    {step === "agree" && <form className="practice-form" onSubmit={finish}>
       <p>Apakah jawaban kalian sama? Bahas perbedaannya, lalu tulis kesepakatan yang bisa kalian ingat bersama.</p>
-      {fields.map(([key, label, hint]) => <label key={key}>{label}{key !== "contact" && " (opsional)"}
-        <input autoFocus={key === "contact"} maxLength={240} required={key === "contact"} value={value(key)}
+      {agreements.map(([key, label, hint]) => <label key={key}>{label}{key !== "contact" && " (opsional)"}
+        <input autoFocus={key === "meeting"} maxLength={240} required={key === "contact"} value={value(key)}
           placeholder={hint} onChange={e => setEdits({ ...edits, [key]: e.target.value })}/></label>)}
       {error && <p role="alert">{error}</p>}
-      <button className="plan-action">Simpan ke kartu keluarga</button>
+      <div className="tools">
+        <button type="button" className="plan-action" onClick={startRecall}>Coba ingat bersama</button>
+        <button>Simpan ke kartu keluarga</button>
+      </div>
+      <small>Coba ingat bersama menyembunyikan jawaban agar kalian bisa menceritakannya kembali tanpa melihat.</small>
     </form>}
-    {report?.value?.advice && <details><summary>Bahas laporan gunung di sekitar rumah</summary>
+    {step === "recall" && item && <div className="recall" aria-live="polite">
+      <p className="meta">Kesepakatan {index + 1} dari {items.length}</p>
+      <p className="exercise-question">{item.question}</p>
+      {!shown ? <>
+        <p>Satu orang menceritakan jawabannya tanpa melihat layar. Setelah itu buka jawaban yang tersimpan.</p>
+        <button className="plan-action" onClick={() => setShown(true)}>Tampilkan jawaban</button>
+      </> : <>
+        <p className="recall-answer">{item.answer}</p>
+        <div className="recall-choice" role="group" aria-label="Apakah jawabannya sama?">
+          <button aria-pressed={marks[item.key] === "same"} onClick={() => mark(item.key, "same")}>Sama</button>
+          <button aria-pressed={marks[item.key] === "different"} onClick={() => mark(item.key, "different")}>Berbeda</button>
+        </div>
+        {marks[item.key] && <button className="plan-action" onClick={next}>{index + 1 < items.length ? "Kesepakatan berikutnya" : "Lihat hasil"}</button>}
+      </>}
+    </div>}
+    {step === "result" && result && <div className="recall">
+      <p className="exercise-question">{result.remembered} dari {result.total} kesepakatan diingat sama.</p>
+      {result.review.length ? <p>Bahas lagi: {result.review.map(agreementLabel).join(", ")}. Sepakati ulang jawabannya, lalu ubah kartu keluarga bila perlu.</p>
+        : <p>Semua kesepakatan diingat sama. Ulangi latihan ini sesekali agar tetap ingat.</p>}
+      {error && <p role="alert">{error}</p>}
+      <div className="tools">
+        <button className="plan-action" onClick={() => complete(false)}>Simpan hasil</button>
+        <button onClick={() => complete(true)}>Tandai untuk dibahas lagi</button>
+      </div>
+    </div>}
+    {step === "recall" && !item && <p>Belum ada kesepakatan untuk diingat. <button className="link" onClick={() => setStep("agree")}>Isi kesepakatan</button></p>}
+    {report?.value?.advice && step !== "recall" && <details><summary>Bahas laporan gunung di sekitar rumah</summary>
       <small>MAGMA Indonesia, PVMBG · Laporan {report.value.date}</small>
       <p className="advice">{report.value.advice}</p>
       <p>Tempat mana yang kalian kenal dalam laporan ini? Apa yang perlu ditanyakan kepada petugas setempat?</p>

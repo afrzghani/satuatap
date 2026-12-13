@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { read, save } from "./storage.js";
 import { currentCatalog } from "./volcano.js";
 import { loadFeed } from "./monitor.js";
+import { levelLabel } from "../frontend/src/level.js";
 
 let keyPromise;
 function keys() {
@@ -64,7 +65,7 @@ export function changesFor(record, catalog, eruptions) {
   const status = current?.ga_status ?? record.status;
   const latest = !eruptions?.stale && eruptions?.value.find(r => r.code === record.code && r.date > record.since);
   const messages = [];
-  if (status != null && record.status != null && status !== record.status) messages.push("Tingkat aktivitas menurut PVMBG: " + status + ".");
+  if (status != null && record.status != null && status !== record.status) messages.push("Tingkat aktivitas menurut PVMBG: " + (levelLabel(status) ?? status) + ".");
   if (latest) messages.push("Ada laporan letusan baru dari PVMBG.");
   return { messages, status, since: latest?.date || record.since };
 }

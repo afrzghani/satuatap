@@ -119,8 +119,8 @@ export async function nearestVolcano(latitude, longitude) {
   const session = !available && !process.env.MAGMA_ACCESS_TOKEN ? await read(tokenKey()) : null;
   const retryAt = session && !session.token && session.retryAt > Date.now() ? new Date(session.retryAt).toISOString() : null;
   return { code, name: nearest.ga_nama_gapi, distanceKm: distance, status: nearest.ga_status ?? null,
-    since: nearest.since?.date, fetchedAt: list.fetchedAt, stale: Boolean(list.stale),
-    report: report && { ...report, summaryKey: code + "/" + reportVersion(report.value), summaryEnabled: !!process.env.OLLAMA_MODEL },
+    fetchedAt: list.fetchedAt, stale: Boolean(list.stale),
+    report: report && { ...report, summaryKey: code + "/" + reportVersion(report.value), summaryEnabled: Boolean(process.env.GEMINI_API_KEY?.trim() || process.env.OLLAMA_MODEL) },
     coordinatesOnly: !available, retryAt };
 }
 

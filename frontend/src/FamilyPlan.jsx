@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { removeFamily, updateFamily } from "./offline.js";
 import FamilyMembers, { phoneLink } from "./FamilyMembers.jsx";
 import FamilyExercise from "./FamilyExercise.jsx";
+import { agreementLabel, validRecall } from "./recall.js";
 
 const lists = [
   {
@@ -51,6 +52,8 @@ export default function FamilyPlan({ family, onSaved, profile, ready }) {
   const text = key => typeof draft[key] === "string" ? draft[key] : "";
   const hasPlan = ["meeting", "backup", "contact", "phone", "pickup", "notes"].some(key => text(key).trim());
   const members = draft.members ?? {};
+  const recall = validRecall(family?.recall) ? family.recall : null;
+  const review = recall?.review.length ? recall.review : [];
   const duties = Object.values(members).filter(member => member.duty);
   const zones = (profile?.hazards ?? []).filter(h => h.detail && !/di luar zona|belum tersedia/i.test(h.detail));
   const preparation = [...lists[0].items, ...zones.map(h => ["zone-" + h.name, "Bahas laporan “" + h.name + "” di Paket rumah bersama keluarga."])];
@@ -106,7 +109,8 @@ export default function FamilyPlan({ family, onSaved, profile, ready }) {
   if (view === "home") return <div className="family family-start" ref={section} tabIndex={-1} aria-label="Pilihan keluarga">
     <section className="paper plan-card"><h2>Kalau kita terpisah</h2>
       <p>Ajak satu anggota keluarga membahas siapa yang dihubungi ketika kalian berada di tempat berbeda.</p>
-      <button className="plan-action" onClick={() => openView("exercise")}>Latihan bersama</button></section>
+      {review.length > 0 && <p className="recall-flag">Ada kesepakatan yang ditandai untuk dibahas lagi.</p>}
+      <button className="plan-action" onClick={() => openView("exercise")}>{review.length ? "Latihan lagi" : "Latihan bersama"}</button></section>
     <section className="family-card-entry"><h2>Kartu siaga keluarga</h2>
       <p>{hasPlan ? "Baca kembali kontak dan tempat bertemu yang sudah disepakati." : "Simpan kontak, tempat bertemu, dan pembagian tugas di perangkat ini."}</p>
       <button onClick={() => openView("card")}>Buka kartu keluarga</button>
@@ -119,7 +123,13 @@ export default function FamilyPlan({ family, onSaved, profile, ready }) {
   return <div className="family" ref={section} tabIndex={-1} aria-label="Kartu siaga keluarga">
     <button className="back-family" onClick={() => openView("home")}>← Beranda keluarga</button>
     <div><h2>Kartu siaga keluarga</h2>
-      {family?.practicedAt && <p className="meta">Terakhir berlatih bersama · {new Date(family.practicedAt).toLocaleDateString("id-ID", { dateStyle: "long" })}</p>}</div>
+      {family?.practicedAt && <p className="meta">Terakhir berlatih bersama · {new Date(family.practicedAt).toLocaleDateString("id-ID", { dateStyle: "long" })}
+        {recall && " · Coba ingat bersama: " + recall.remembered + " dari " + recall.total + " sama"}</p>}</div>
+    {review.length > 0 && <section className="recall-flag" aria-label="Perlu dibahas lagi">
+      <p><strong>Perlu dibahas lagi:</strong> {review.includes("all") ? "seluruh kesepakatan" : review.map(agreementLabel).join(", ")}.</p>
+      <div className="tools"><button className="plan-action" onClick={() => openView("exercise")}>Latihan lagi</button>
+        <button className="link" onClick={() => change("recall", { ...recall, review: [] })}>Tandai sudah dibahas</button></div>
+    </section>}
     {tab === "Checklist" && <section className="readiness" aria-labelledby="readiness-title">
       <div><h2 id="readiness-title">Kesiapan keluarga</h2><strong>{score} dari {total} selesai</strong></div>
       <progress aria-label="Persiapan selesai" value={score} max={total}/>

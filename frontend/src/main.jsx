@@ -5,6 +5,7 @@ import FamilyPlan from "./FamilyPlan.jsx";
 import AdviceSummary from "./AdviceSummary.jsx";
 import Monitor from "./Monitor.jsx";
 import ReportLanguage from "./ReportLanguage.jsx";
+import { levelLabel, levelNumber } from "./level.js";
 import { readPack, readFamily, storePack, removePack, useOfflineSupport } from "./offline.js";
 import "./style.css";
 
@@ -18,8 +19,8 @@ function Report({ profile, online }) {
     <section className="paper"><p className="eyebrow">Gunung api terdekat</p>
       {v ? <><h2>{v.name}</h2>
         <dl className="facts"><div><dt>Jarak garis lurus</dt><dd>{v.distanceKm.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km</dd></div>
-        <div><dt>Tingkat aktivitas</dt><dd>{v.status ?? "Belum tersedia"}</dd></div></dl>
-        {v.since && <p className="meta">Status berlaku sejak {v.since}.</p>}
+        <div><dt>Tingkat aktivitas</dt><dd className={levelNumber(v.status) ? "level level-" + levelNumber(v.status) : undefined}>
+          {levelLabel(v.status) ?? (v.status != null && String(v.status).trim() ? String(v.status) : "Belum tersedia")}</dd></div></dl>
         <p className="meta">{v.stale && "Salinan tersimpan · "}{v.coordinatesOnly ? "Koordinat dari dokumentasi MAGMA" : "Katalog MAGMA"} · {stamp(v.fetchedAt)}</p>
         <hr/><h3>Rekomendasi resmi</h3>
         {r ? <><p className="meta">{r.stale && "Salinan tersimpan · "}{old && "Laporan lama · "}Laporan {r.value.date}</p>
