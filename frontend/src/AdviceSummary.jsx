@@ -7,40 +7,64 @@ function readSelection() {
   catch { return null; }
 }
 
+function validSummary(points) {
+  return Array.isArray(points) && points.length > 0 && points.length <= 4 &&
+    points.every(point => typeof point === "string" && point.trim().length > 0);
+}
+
 export default function AdviceSummary({ report, online }) {
   const [selection, setSelection] = useState(readSelection);
+  const [loading, setLoading] = useState(false);
   const items = adviceItems(report.value.advice);
   const key = report.summaryKey;
-  const selected = key && selection?.key === key && validSelection(selection.indices, items.length);
+  const hasGemini = key && selection?.key === key && validSummary(selection.summary);
+  const hasIndices = key && selection?.key === key && validSelection(selection.indices, items.length);
+  const hasAi = hasGemini || hasIndices;
   useEffect(() => {
-    if (!online || !report.summaryEnabled || selected || items.length < 2 ||
-        !/^[A-Z0-9_-]{1,24}\/[a-f0-9]{64}$/i.test(key || "")) return;
+    if (!online || !report.summaryEnabled || hasAi ||
+        !/^[A-Z0-9_-]{1,24}\/[a-f0-9]{64}$/i.test(key || "")) {
+      setLoading(false);
+      return;
+    }
     const controller = new AbortController();
+    setLoading(true);
     async function load() {
       try {
         const response = await fetch("/api/report-summary/" + key, { signal: controller.signal });
         if (response.status !== 200) return;
-        const { version, indices } = await response.json();
-        if (controller.signal.aborted || version !== key.split("/")[1] || !validSelection(indices, items.length)) return;
-        const result = { key, indices };
-        setSelection(result);
-        localStorage.setItem(summaryStorageKey, JSON.stringify(result));
-      } catch { /* The source recommendations are already visible. */ }
+        const { version, indices, summary } = await response.json();
+        if (controller.signal.aborted || version !== key.split("/")[1]) return;
+        if (validSummary(summary)) {
+          const result = { key, summary };
+          setSelection(result);
+          localStorage.setItem(summaryStorageKey, JSON.stringify(result));
+        } else if (validSelection(indices, items.length)) {
+          const result = { key, indices };
+          setSelection(result);
+          localStorage.setItem(summaryStorageKey, JSON.stringify(result));
+        }
+      } catch {
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
     }
     load();
     return () => controller.abort();
-  }, [online, report.summaryEnabled, key, items.length, selected]);
+  }, [online, report.summaryEnabled, key, items.length, hasAi]);
 
-  const shown = selected ? selection.indices.map(i => items[i]) : sourceHighlights(items);
-  const plain = shown.map(everydayWording);
-  const simplified = plain.some((part, i) => part !== shown[i]);
+  const fallbackShown = hasIndices ? selection.indices.map(i => items[i]) : sourceHighlights(items);
+  const fallbackPlain = fallbackShown.map(everydayWording);
+  const shown = hasGemini ? selection.summary : fallbackPlain;
+  const simplified = hasAi || fallbackPlain.some((part, i) => part !== fallbackShown[i]);
   return <>
     <div className="advice-summary">
-      <p className="eyebrow">{selected ? "Ringkasan AI" : simplified ? "Dalam bahasa sederhana" : "Poin laporan PVMBG"}</p>
-      {plain.length === 1 ? <p className="advice">{plain[0]}</p> :
-        <ul>{plain.map((part, i) => <li className="advice" key={i}>{part}</li>)}</ul>}
+      <p className="eyebrow">{hasGemini ? "Ringkasan AI (bahasa sederhana)" : hasIndices ? "Ringkasan AI" : simplified ? "Dalam bahasa sederhana" : "Poin laporan PVMBG"}</p>
+      {shown.length === 1 ? <p className="advice">{shown[0]}</p> :
+        <ul>{shown.map((part, i) => <li className="advice" key={i}>{part}</li>)}</ul>}
+      {hasGemini && <p className="advice-note">Dirangkum otomatis dari laporan resmi PVMBG. Buka penjelasan asli di bawah untuk detail lengkap.</p>}
+      {!hasAi && loading && <p className="advice-note" role="status">Menyiapkan ringkasan AI…</p>}
     </div>
-    {(simplified || shown.length < items.length) && <details><summary>Baca rekomendasi lengkap</summary>
-      <p className="advice">{report.value.advice}</p></details>}
+    <details className="advice-original"><summary>Baca penjelasan asli PVMBG</summary>
+      <p className="advice">{report.value.advice}</p></details>
   </>;
 }

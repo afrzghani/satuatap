@@ -33,6 +33,10 @@ hr,.hazard,footer{border:0;border-top:1px solid var(--line)}hr{margin:20px 0}.ha
 .advice-summary{margin:12px 0;padding:14px 16px;background:#eef3e9;border-radius:10px}
 .advice-summary ul{margin:0;padding-left:1.2em}.advice-summary li+li{margin-top:8px}
 .advice-summary~small{display:block;margin-top:10px}
+.advice-note{margin-top:10px;font-size:.84rem;color:var(--muted)}
+.advice-original{margin:10px 0 12px;border:1px solid var(--line);border-radius:10px;padding:2px 14px;background:var(--paper)}
+.advice-original[open]{padding-bottom:14px}
+.advice-original .advice{margin-top:8px;padding-top:10px;border-top:1px solid var(--line);font-size:.94rem;color:var(--muted)}
 .delete{margin-top:18px}.delete .link{font-size:.87rem;color:var(--muted)}[role=alert]{color:#8a2619;margin-top:10px}
 footer{justify-content:space-between;flex-wrap:wrap;gap:4px 15px;padding:18px 0 32px;font-size:.85rem;color:var(--muted)}
 .main-nav{display:flex;gap:4px;align-items:center}

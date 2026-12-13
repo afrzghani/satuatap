@@ -39,3 +39,49 @@ test("ringkasan terikat pada versi laporan, menolak indeks salah dan menggabungk
   assert.equal(await request(version), 404);
   assert.equal(await request(reportVersion(value)), 204);
 });
+
+test("ringkasan Gemini memakai Interactions API, menyimpan hasil per versi, dan menolak data salah", async t => {
+  const dir = await mkdtemp(join(tmpdir(), "satu-atap-gemini-"));
+  const prevKey = process.env.GEMINI_API_KEY;
+  const prevModel = process.env.GEMINI_MODEL;
+  const prevOllama = process.env.OLLAMA_MODEL;
+  t.after(async () => {
+    if (prevKey === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = prevKey;
+    if (prevModel === undefined) delete process.env.GEMINI_MODEL; else process.env.GEMINI_MODEL = prevModel;
+    if (prevOllama === undefined) delete process.env.OLLAMA_MODEL; else process.env.OLLAMA_MODEL = prevOllama;
+    await rm(dir, { recursive: true, force: true });
+  });
+  process.env.SIGAP_DATA_DIR = dir;
+  process.env.GEMINI_API_KEY = "test-ai-studio-key";
+  delete process.env.GEMINI_MODEL;
+  delete process.env.OLLAMA_MODEL;
+  const { save } = await import("../storage.js");
+  const { reportSummary, reportVersion } = await import("../report-summary.js");
+  const value = { date: "2026-12-13", advice: "Masyarakat dilarang beraktivitas dalam radius 3 km dari kawah." };
+  await save("var-GMN", { value });
+  let calls = 0;
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(url, "https://generativelanguage.googleapis.com/v1/interactions");
+    assert.equal(options.headers["x-goog-api-key"], "test-ai-studio-key");
+    const payload = JSON.parse(options.body);
+    assert.equal(payload.model, "gemini-4-hydrogen");
+    assert.equal(payload.store, false);
+    assert.equal(payload.input, value.advice);
+    const points = ++calls === 1 ? ["Jangan berkegiatan dalam jarak 3 km dari kawah."] : [];
+    return Response.json({
+      steps: [{ type: "model_output", content: [{ type: "text", text: JSON.stringify({ points }) }] }]
+    });
+  });
+  function request(version) {
+    return reportSummary({ params: { code: "GMN", version } },
+      { set() {}, sendStatus: status => status, json: body => body });
+  }
+  const version = reportVersion(value);
+  const results = await Promise.all([request(version), request(version)]);
+  assert.deepEqual(results, Array(2).fill({ version, summary: ["Jangan berkegiatan dalam jarak 3 km dari kawah."] }));
+  assert.equal(calls, 1);
+  value.advice += " Waspada lahar di sungai.";
+  await save("var-GMN", { value });
+  assert.equal(await request(version), 404);
+  assert.equal(await request(reportVersion(value)), 204);
+});
