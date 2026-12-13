@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import NotificationSettings from "./NotificationSettings.jsx";
+import { regionMatches } from "./region.js";
 
 const groups = [
   ["gempa", "Gempa bumi"], ["tanah", "Gerakan tanah"], ["letusan", "Letusan"]
@@ -49,8 +50,8 @@ function BulletinList({ kind, online, region, query, local }) {
     };
   }, [kind, online, retry]);
   const matches = (record?.value || []).filter(item => {
-    const info = [item.title, item.region, item.context].join(" ").toLocaleLowerCase("id");
-    return (!local || info.includes(region.toLowerCase())) && info.includes(query.trim().toLowerCase());
+    const text = [item.title, item.region, item.context].join(" ");
+    return (!local || regionMatches(text, region)) && text.toLocaleLowerCase("id").includes(query.trim().toLocaleLowerCase("id"));
   });
   return <section className="bulletins" aria-label={kind === "kabar" ? "Klarifikasi resmi" : "Laporan kejadian"}>
     <div className="bulletin-meta"><small>{record ? (!online || record.stale || state === "error" ? "Salinan tersimpan" : "Diambil") + " · " + dateLabel(record.fetchedAt)

@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from "react";
 
 const settingKey = "satu-atap:notifications";
+// Some browsers and networks never answer a push subscription; do not leave the button stuck.
+function withTimeout(promise, ms, message) {
+  let timer;
+  return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(Error(message)), ms); })])
+    .finally(() => clearTimeout(timer));
+}
 function readSetting() {
   try { return JSON.parse(localStorage.getItem(settingKey)); } catch { return null; }
 }
@@ -28,7 +34,8 @@ export default function NotificationSettings({ volcano, ready, online }) {
         if (!res.ok) throw Error("Kunci notifikasi belum tersedia.");
         const { key } = await res.json();
         const bytes = Uint8Array.from(atob(key.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+        sub = await withTimeout(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes }), 20000,
+          "Browser belum menanggapi permintaan notifikasi. Periksa koneksi atau pengaturan browser, lalu coba lagi.");
       }
       const res = await fetch("/api/notifications", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ device, code: enabled ? null : code, subscription: enabled ? null : sub }) });

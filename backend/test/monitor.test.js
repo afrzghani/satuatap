@@ -26,3 +26,15 @@ test("bahasa sederhana mempertahankan larangan, angka, arah, dan kondisi", () =>
   assert.equal(everydayWording("Masyarakat agar tidak melakukan kegiatan apapun di sektor barat sejauh maksimal 3 km saat hujan."),
     "Warga diminta untuk tidak berkegiatan di sektor barat hingga 3 km saat hujan.");
 });
+
+test("filter wilayah Pantau mengenali singkatan provinsi pada laporan gempa", async () => {
+  const { regionMatches } = await import("../../frontend/src/region.js");
+  const tomohon = "ANALISIS GEOLOGI KEJADIAN GEMPA BUMI DI 1 KM BARATDAYA TOMOHON-SULUT 1 km BaratDaya TOMOHON-SULUT";
+  const gunungkidul = "ANALISIS GEOLOGI KEJADIAN GEMPA BUMI DI 136 KM BARATDAYA GUNUNGKIDUL-DIY";
+  assert.equal(regionMatches(tomohon, "SULAWESI UTARA"), true);
+  assert.equal(regionMatches(gunungkidul, "DAERAH ISTIMEWA YOGYAKARTA"), true);
+  assert.equal(regionMatches(tomohon, "JAWA TIMUR"), false);
+  assert.equal(regionMatches("GEMPA DI KAB. SULUTAN", "SULAWESI UTARA"), false);
+  assert.equal(regionMatches("Gempa di Halmahera, Maluku Utara", "MALUKU UTARA"), true);
+  assert.equal(regionMatches("Gempa di Kepulauan Tanimbar", ""), true);
+});
