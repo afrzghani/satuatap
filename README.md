@@ -7,14 +7,14 @@ Satu Atap adalah aplikasi web untuk membantu keluarga di Indonesia menyepakati r
 ## Coba alur keluarga
 
 1. Pilih **Latihan bersama**. Jawab pertanyaan “Kalau kita terpisah” secara bergantian, lalu bandingkan jawaban.
-2. Sepakati kontak penghubung, penjemputan, dan titik temu cadangan. Pilih **Coba ingat bersama** agar jawabannya tersembunyi. Ceritakan kembali kesepakatan secara bergantian, lalu simpan hasilnya atau tandai untuk dibahas lagi.
+2. Sepakati titik kumpul, kontak penghubung, penjemputan, dan titik temu cadangan. Pilih **Coba ingat bersama** agar jawabannya tersembunyi. Ceritakan kembali kesepakatan secara bergantian, buka jawabannya, dan tandai **Sama** atau **Berbeda**. Setelah itu simpan hasilnya atau tandai untuk dibahas lagi.
 3. Pilih **Buka kartu keluarga** untuk melihat kesepakatan, membagi tugas, atau meninjau checklist. Kartu dapat dibuka offline pada browser yang sama setelah aplikasi menyatakan siap.
 
 Menu **Lokasi** membantu memilih rumah lewat pencarian alamat, peta, atau lokasi perangkat. **Paket rumah** menampilkan profil bahaya dan rekomendasi gunung api terdekat. **Pantau** menyediakan laporan kejadian dan klarifikasi PVMBG. Satu Atap bukan kanal peringatan resmi PVMBG.
 
 ## Menjalankan secara lokal
 
-Gunakan Node.js 24 dan npm. Dari direktori proyek, jalankan:
+Gunakan Node.js 22.12 atau lebih baru (diuji dengan Node.js 24) dan npm. Dari direktori proyek, jalankan:
 
 ~~~sh
 npm ci
